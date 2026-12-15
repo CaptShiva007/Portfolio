@@ -4,7 +4,7 @@
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var root = document.documentElement;
   var THEMES = ["amber", "matrix", "cyber", "ice"], UIS = ["classic", "terminal", "desktop"];
-  var thsel = $("#thsel"), ifsel = $("#ifsel"), fxb = $("#fxbtn"), prose = $("#prose"), dataP = null;
+  var sws = $$("#dock .sw"), ifsel = $("#ifsel"), fxb = $("#fxbtn"), prose = $("#prose"), dataP = null;
 
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function el(tag, cls, txt) {
@@ -21,8 +21,8 @@
   function fit(n) { n.style.top = $("header").offsetHeight + "px"; }
 
   // theme / effects / reader 
-  function setTheme(t) { if (THEMES.indexOf(t) < 0) return; root.dataset.theme = t; thsel.value = t; save("theme", t); }
-  function setFx(on) { root.dataset.fx = on ? "on" : "off"; fxb.textContent = "fx: " + (on ? "on" : "off"); save("fx", root.dataset.fx); }
+  function setTheme(t) { if (THEMES.indexOf(t) < 0) return; root.dataset.theme = t; sws.forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); }); save("theme", t); }
+  function setFx(on) { root.dataset.fx = on ? "on" : "off"; fxb.classList.toggle("on", on); save("fx", root.dataset.fx); }
 
   var rd = null;
   function setReader(on) {
@@ -224,7 +224,7 @@
   });
 
   // init sequence 
-  thsel.addEventListener("change", function () { setTheme(thsel.value); });
+  sws.forEach(function (b) { b.addEventListener("click", function () { setTheme(b.dataset.t); }); });
   ifsel.addEventListener("change", function () { setUi(ifsel.value); });
   fxb.addEventListener("click", function () { setFx(root.dataset.fx !== "on"); });
   setTheme(root.dataset.theme || "amber");

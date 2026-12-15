@@ -28,14 +28,14 @@ function toast(m){var t=document.getElementById('toast');t.textContent=m;t.class
 
 /* skins */
 var skins=['amber','matrix','cyber','ice'];
-function setSkin(s,quiet){if(skins.indexOf(s)<0)return false;root.setAttribute('data-skin',s);store.set('skin',s);document.querySelectorAll('#dock .sw').forEach(function(b){b.classList.toggle('on',b.dataset.skin===s)});if(!quiet)toast('theme: '+s);return true}
-var saved=store.get('skin');if(saved)setSkin(saved,true);
+function setSkin(s,quiet){if(skins.indexOf(s)<0)return false;root.setAttribute('data-theme',s);store.set('theme',s);document.querySelectorAll('#dock .sw').forEach(function(b){b.classList.toggle('on',b.dataset.skin===s)});if(!quiet)toast('theme: '+s);return true}
+setSkin(store.get('theme')||'amber',true);
 document.querySelectorAll('#dock .sw').forEach(function(b){b.onclick=function(){setSkin(b.dataset.skin)}});
 
 /* fx */
-function setFx(on){body.classList.toggle('fx-on',on);document.getElementById('fxbtn').classList.toggle('on',on);store.set('fx',on?'1':'0')}
-setFx(store.get('fx')!=='0'&&!reduce);
-document.getElementById('fxbtn').onclick=function(){setFx(!body.classList.contains('fx-on'));toast('fx: '+(body.classList.contains('fx-on')?'on':'off'))};
+function setFx(on){root.dataset.fx=on?'on':'off';document.getElementById('fxbtn').classList.toggle('on',on);store.set('fx',on?'on':'off')}
+setFx(store.get('fx')!=='off'&&!reduce);
+document.getElementById('fxbtn').onclick=function(){setFx(root.dataset.fx!=='on');toast('fx: '+root.dataset.fx)};
 
 /* rain canvas */
 var cv=document.getElementById('rain'),cx=cv.getContext('2d'),cols=[],rainOn=store.get('rain')!=='0'&&!reduce,raf;
@@ -106,10 +106,10 @@ open:function(a){var x=find(a[0]);if(!x){p('<span class="e">open: '+esc(a[0]||''
 experience:function(){p('<span class="c">2026-04 → now</span>   SOC Analyst, MDR &amp; DFIR @ Ampcus Cyber\n                  L1 → L2 in 3 months, on-site forensics, Sigma rules\n<span class="c">2025-06 → 2026-02</span> Security Engineer @ A0 Cyber Security\n                  Sophos EDR/XDR triage and containment')},
 stack:function(){p('<span class="c">detect</span>   threat hunting, Sigma, Sophos EDR/XDR, SIEM\n<span class="c">dfir</span>     timelines, AWS evidence, payload hunting\n<span class="c">build</span>    Rust (axum, esp-hal), Python, Flutter, ETW, YARA\n<span class="c">run</span>      Docker, Caddy, Cloudflare, SQLite, IPv6')},
 contact:function(){p('github   <a href="https://github.com/CaptShiva007" target="_blank" rel="noopener">CaptShiva007</a>\nsite     <a href="'+SITE+'" target="_blank" rel="noopener">dev.c0nqu15t4d0r.online</a>\n<span class="d">linkedin and email: [add yours]</span>')},
-theme:function(a){if(!a[0]){p('current: '+(root.getAttribute('data-skin')||'auto')+'\n<span class="d">options: '+skins.join(', ')+'</span>');return}if(!setSkin(a[0]))p('<span class="e">theme: unknown theme \''+esc(a[0])+'\'</span>');else p('<span class="g">theme set to '+esc(a[0])+'</span>')},
-fx:function(a){var on=a[0]?a[0]==='on':!body.classList.contains('fx-on');setFx(on);p('fx: '+(on?'on':'off'))},
+theme:function(a){if(!a[0]){p('current: '+(root.getAttribute('data-theme')||'auto')+'\n<span class="d">options: '+skins.join(', ')+'</span>');return}if(!setSkin(a[0]))p('<span class="e">theme: unknown theme \''+esc(a[0])+'\'</span>');else p('<span class="g">theme set to '+esc(a[0])+'</span>')},
+fx:function(a){var on=a[0]?a[0]==='on':root.dataset.fx!=='on';setFx(on);p('fx: '+(on?'on':'off'))},
 rain:function(a){var on=a[0]?a[0]==='on':!rainOn;setRain(on);p('rain: '+(on?'on':'off'))},
-neofetch:function(){p('<span class="c">   ▄▄▄▄▄▄▄   </span> <span class="g">guest</span>@<span class="g">c0nqu15t4d0r</span>\n<span class="c">  █ ◣   ◢ █  </span> ------------------\n<span class="c">  █   ▼   █  </span> <span class="c">OS</span>: CONQU15T4DOR (samurai edition)\n<span class="c">   ▀█▄▄▄█▀   </span> <span class="c">Host</span>: Bangalore, IN\n<span class="c">   ⚔     ⚔   </span> <span class="c">Kernel</span>: rust\n               <span class="c">Shell</span>: c0nsh 2.0\n               <span class="c">Role</span>: MDR / DFIR\n               <span class="c">Projects</span>: '+DATA.projects.length+'\n               <span class="c">Theme</span>: '+(root.getAttribute('data-skin')||'auto')+'\n               <span class="c">Uptime</span>: '+se.textContent.replace('session ',''))},
+neofetch:function(){p('<span class="c">   ▄▄▄▄▄▄▄   </span> <span class="g">guest</span>@<span class="g">c0nqu15t4d0r</span>\n<span class="c">  █ ◣   ◢ █  </span> ------------------\n<span class="c">  █   ▼   █  </span> <span class="c">OS</span>: CONQU15T4DOR (samurai edition)\n<span class="c">   ▀█▄▄▄█▀   </span> <span class="c">Host</span>: Bangalore, IN\n<span class="c">   ⚔     ⚔   </span> <span class="c">Kernel</span>: rust\n               <span class="c">Shell</span>: c0nsh 2.0\n               <span class="c">Role</span>: MDR / DFIR\n               <span class="c">Projects</span>: '+DATA.projects.length+'\n               <span class="c">Theme</span>: '+(root.getAttribute('data-theme')||'auto')+'\n               <span class="c">Uptime</span>: '+se.textContent.replace('session ',''))},
 search:function(){openPal()},
 clear:function(){out.innerHTML=''},
 sudo:function(a){if(a.join(' ')==='hire-me'){p('<span class="d">[sudo] password for guest: ********</span>\n<span class="g">access granted.</span> scrolling you to contact ...');setTimeout(function(){document.getElementById('contact').scrollIntoView()},700);gl()}else p('<span class="e">guest is not in the sudoers file. this incident will be reported.</span>')},
