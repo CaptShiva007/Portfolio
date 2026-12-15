@@ -184,10 +184,11 @@
     if (e.key === kon[kp]) {
       if (++kp === kon.length) {
         kp = 0;
-        var th = ["amber", "matrix", "cyber", "ice"], n = 0, sel = $("#thsel");
+        var th = ["amber", "matrix", "cyber", "ice"], n = 0;
+        var pick = function (t) { var b = $('#dock .sw[data-t="' + t + '"]'); if (b) b.click(); };
         var iv = setInterval(function () {
-          var t = th[n++ % 4]; if (sel) { sel.value = t; sel.dispatchEvent(new Event("change")); }
-          if (n > 11) { clearInterval(iv); if (sel) { sel.value = "cyber"; sel.dispatchEvent(new Event("change")); } toast.textContent = "konami unlocked: cyber mode"; toast.classList.add("show"); setTimeout(function () { toast.classList.remove("show"); }, 1800); }
+          pick(th[n++ % 4]);
+          if (n > 11) { clearInterval(iv); pick("cyber"); toast.textContent = "konami unlocked: cyber mode"; toast.classList.add("show"); setTimeout(function () { toast.classList.remove("show"); }, 1800); }
         }, 120);
       }
     } else kp = e.key === kon[0] ? 1 : 0;
