@@ -200,6 +200,28 @@ fn section_title(sec: &str) -> &'static str {
     SECTIONS.iter().find(|s| s.0 == sec).map(|s| s.1).unwrap_or("")
 }
 
+/// Short hash of every bundled asset. Added to asset URLs as ?v=..., so each rebuild
+/// changes the URLs and no browser or Cloudflare copy of an old file gets reused.
+fn asset_v() -> &'static str {
+    static V: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    V.get_or_init(|| {
+        let mut h = DefaultHasher::new();
+        for a in [
+            include_str!("../assets/app.css"),
+            include_str!("../assets/app.js"),
+            include_str!("../assets/ui.js"),
+            include_str!("../assets/theme.js"),
+            include_str!("../assets/spotify.js"),
+            include_str!("../assets/home.css"),
+            include_str!("../assets/home.js"),
+            include_str!("../assets/home.html"),
+        ] {
+            a.hash(&mut h);
+        }
+        format!("{:08x}", h.finish() as u32)
+    })
+}
+
 fn page(title: &str, desc: &str, active: &str, body: String) -> Html<String> {
     let nav: String = std::iter::once(("", "home"))
         .chain(SECTIONS.iter().map(|s| (s.0, s.0)))
@@ -216,7 +238,7 @@ fn page(title: &str, desc: &str, active: &str, body: String) -> Html<String> {
 <meta name="google-site-verification" content="um5kZLaxoqHxV8FIfU4XRqWhfjkL5qxhX2NZEYyfj-E" />
 <title>{t} // c0nqu15t4d0r</title>
 <meta name="description" content="{d}">
-<link rel="stylesheet" href="/static/app.css"><script src="/static/theme.js"></script></head>
+<link rel="stylesheet" href="/static/app.css?v={v}"><script src="/static/theme.js?v={v}"></script></head>
 <body><div id="progress"></div>
 <header><div class="bar"><a class="ps" href="/">captshiva007@c0nqu15t4d0r:<b>~{path}</b>$</a><nav>{nav}<button id="kbtn" type="button">search <kbd>ctrl</kbd>+<kbd>k</kbd></button></nav></div></header>
 <main>{body}</main>
@@ -224,12 +246,13 @@ fn page(title: &str, desc: &str, active: &str, body: String) -> Html<String> {
 <div id="fx" aria-hidden="true"></div>
 <div id="dock" aria-label="Display settings"><button class="sw sw-amber" data-t="amber" title="amber" type="button"></button><button class="sw sw-matrix" data-t="matrix" title="matrix" type="button"></button><button class="sw sw-cyber" data-t="cyber" title="cyber" type="button"></button><button class="sw sw-ice" data-t="ice" title="ice" type="button"></button><select id="ifsel" aria-label="Interface"><option value="classic">ui: classic</option><option value="terminal">ui: terminal</option><option value="desktop">ui: desktop</option></select><button id="fxbtn" type="button">fx</button></div>
 <div id="pal" hidden><div class="pbox"><input id="pin" placeholder="type to search, enter to open" autocomplete="off" aria-label="Search"><ul id="pres"></ul></div></div>
-<script src="/static/app.js" defer></script><script src="/static/ui.js" defer></script><script src="/static/spotify.js" defer></script></body></html>"#,
+<script src="/static/app.js?v={v}" defer></script><script src="/static/ui.js?v={v}" defer></script><script src="/static/spotify.js?v={v}" defer></script></body></html>"#,
         t = esc(title),
         d = esc(desc),
         nav = nav,
         path = esc(&path),
-        body = body
+        body = body,
+        v = asset_v()
     ))
 }
 
@@ -267,7 +290,15 @@ fn project_card(e: &Entry) -> String {
 // ---------------------------------------------------------------- handlers
 
 async fn home() -> impl IntoResponse {
-    ([(header::CONTENT_TYPE, "text/html; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=300")], include_str!("../assets/home.html"))
+    static HOME: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    let html = HOME.get_or_init(|| {
+        let mut h = include_str!("../assets/home.html").to_string();
+        for a in ["home.css", "theme.js", "home.js", "spotify.js"] {
+            h = h.replace(&format!("/static/{a}\""), &format!("/static/{a}?v={}\"", asset_v()));
+        }
+        h
+    });
+    ([(header::CONTENT_TYPE, "text/html; charset=utf-8"), (header::CACHE_CONTROL, "no-cache")], html.as_str())
 }
 
 async fn section_list(State(app): State<App>, AxPath(sec): AxPath<String>) -> Response {
