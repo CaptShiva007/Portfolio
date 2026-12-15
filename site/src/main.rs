@@ -261,25 +261,8 @@ fn project_card(e: &Entry) -> String {
 
 // ---------------------------------------------------------------- handlers
 
-async fn home(State(app): State<App>) -> Html<String> {
-    let entries = app.entries.read().unwrap();
-    let recent: String = entries.iter().take(6).map(list_row).collect();
-    let counts: String = SECTIONS
-        .iter()
-        .map(|(s, name, _)| {
-            let n = entries.iter().filter(|e| e.section == *s).count();
-            format!("<a class=\"hud stat\" href=\"/{s}\"><b>{n}</b><span>{name}</span></a>")
-        })
-        .collect();
-    let body = format!(
-        r#"<section class="hero"><div id="boot" aria-live="polite"></div>
-<h1 data-t="c0nqu15t4d0r">c0nqu15t4d0r</h1>
-<p class="tag">I build small systems, break them on purpose, and write down what I learn.<span class="cur"></span></p>
-<div class="stats">{counts}</div></section>
-<section><h2>tail -f recent.log</h2><div class="term"><div class="bar">recent.log</div><div class="bd"><ul class="list">{recent}</ul></div></div>
-<p class="dim hint">Press <kbd>ctrl+k</kbd> to search everything.</p></section>"#
-    );
-    page("home", "Writeups, notes and projects by captshiva007.", "", body)
+async fn home() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/html; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=300")], include_str!("../assets/home.html"))
 }
 
 async fn section_list(State(app): State<App>, AxPath(sec): AxPath<String>) -> Response {
@@ -376,6 +359,14 @@ async fn js() -> impl IntoResponse {
 
 async fn theme_js() -> impl IntoResponse {
     ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=300")], include_str!("../assets/theme.js"))
+}
+
+async fn home_css() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/css; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=300")], include_str!("../assets/home.css"))
+}
+
+async fn home_js() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=300")], include_str!("../assets/home.js"))
 }
 
 async fn ui_js() -> impl IntoResponse {
@@ -489,6 +480,8 @@ async fn main() {
         .route("/static/theme.js", get(theme_js))
         .route("/assets/*path", get(serve_asset))
         .route("/static/ui.js", get(ui_js))
+        .route("/static/home.css", get(home_css))
+        .route("/static/home.js", get(home_js))
         .route("/static/spotify.js", get(nowplaying::js))
         .route("/api/now-playing", get(nowplaying::handler))
         .route("/tags/:tag", get(tag_page))
