@@ -109,23 +109,24 @@ fn render_markdown(md: &str) -> String {
     for line in md.lines() {
         let trimmed = line.trim();
 
-        if let Some(url) = trimmed.strip_prefix("[embed]") {
-            let url = url.trim();
+        // Accepts both `[embed] URL` and `[embed](URL)`.
+        // URL may be a local asset (/assets/...) or an absolute https:// link.
+        if let Some(rest) = trimmed.strip_prefix("[embed]") {
+            let rest = rest.trim();
+            let url = rest
+                .strip_prefix('(')
+                .and_then(|r| r.strip_suffix(')'))
+                .unwrap_or(rest)
+                .trim();
 
-            if url.starts_with("https://") || url.starts_with("http://") {
+            let local = url.starts_with("/assets/") && !url.contains("..");
+            if local || url.starts_with("https://") {
+                // One line, blank lines around it, so the Markdown parser keeps it as an HTML block.
+                // No inline style: the CSP blocks it. Styling lives in app.css (.embed).
                 processed.push_str(&format!(
-                    r#"<iframe
-                        src="{}"
-                        title="Embedded PDF"
-                        width="100%"
-                        height="700"
-                        style="border:1px solid var(--line);border-radius:8px"
-                        loading="lazy"
-                        referrerpolicy="no-referrer">
-                    </iframe>"#,
+                    "\n<div class=\"embed\"><iframe src=\"{0}\" title=\"Embedded document\" loading=\"lazy\" referrerpolicy=\"no-referrer\"></iframe><a href=\"{0}\" target=\"_blank\" rel=\"noopener\">open in new tab</a></div>\n\n",
                     esc(url)
                 ));
-                processed.push('\n');
                 continue;
             }
         }
@@ -397,19 +398,31 @@ async fn serve_asset(AxPath(path): AxPath<String>) -> Response {
         Some("svg") => "image/svg+xml",
         Some("ico") => "image/x-icon",
         Some("avif") => "image/avif",
+        Some("pdf") => "application/pdf",
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
 
     match fs::read(&file) {
-        Ok(bytes) => (
-            [
-                (header::CONTENT_TYPE, content_type),
-                (header::CACHE_CONTROL, "public, max-age=3600"),
-                (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
-            ],
-            bytes,
-        )
-            .into_response(),
+        Ok(bytes) => {
+            let mut res = (
+                [
+                    (header::CONTENT_TYPE, content_type),
+                    (header::CACHE_CONTROL, "public, max-age=3600"),
+                    (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+                ],
+                bytes,
+            )
+                .into_response();
+            if content_type == "application/pdf" {
+                // The browser's PDF viewer needs plugins/objects, which the page CSP forbids.
+                // Give PDFs a CSP of their own that only limits who may frame them.
+                res.headers_mut().insert(
+                    header::CONTENT_SECURITY_POLICY,
+                    HeaderValue::from_static("frame-ancestors 'self'"),
+                );
+            }
+            res
+        }
         Err(_) => StatusCode::NOT_FOUND.into_response(),
     }
 }
@@ -423,11 +436,15 @@ async fn security_headers(req: Request, next: Next) -> Response {
     let h = res.headers_mut();
     h.insert("x-content-type-options", HeaderValue::from_static("nosniff"));
     h.insert("referrer-policy", HeaderValue::from_static("strict-origin-when-cross-origin"));
-    h.insert("x-frame-options", HeaderValue::from_static("DENY"));
-    h.insert(
-        "content-security-policy",
-        HeaderValue::from_static("default-src 'self'; img-src 'self' data: https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"),
-    );
+    // SAMEORIGIN (not DENY) so the site can frame its own PDFs in [embed] blocks.
+    h.insert("x-frame-options", HeaderValue::from_static("SAMEORIGIN"));
+    // Keep a handler-supplied CSP (the PDF one) instead of overwriting it.
+    if !h.contains_key(header::CONTENT_SECURITY_POLICY) {
+        h.insert(
+            header::CONTENT_SECURITY_POLICY,
+            HeaderValue::from_static("default-src 'self'; img-src 'self' data: https:; frame-src 'self' https:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"),
+        );
+    }
     res
 }
 
