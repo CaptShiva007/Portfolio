@@ -207,6 +207,7 @@ fn page(title: &str, desc: &str, active: &str, body: String) -> Html<String> {
             format!("<a href=\"/{href}\"{on}>{label}</a>")
         })
         .collect();
+    let path = if active.is_empty() { String::new() } else { format!("/{active}") };
     Html(format!(
         r#"<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -215,15 +216,18 @@ fn page(title: &str, desc: &str, active: &str, body: String) -> Html<String> {
 <title>{t} // c0nqu15t4d0r</title>
 <meta name="description" content="{d}">
 <link rel="stylesheet" href="/static/app.css"><script src="/static/theme.js"></script></head>
-<body><div class="sun"></div><div class="grid"></div><div id="progress"></div>
-<header><nav><span class="ps">captshiva007@c0nqu15t4d0r:~</span>{nav}<button id="kbtn" type="button">search <kbd>ctrl+k</kbd></button><div class="ctl"><select id="ifsel" aria-label="Interface"><option value="classic">ui: classic</option><option value="terminal">ui: terminal</option><option value="desktop">ui: desktop</option></select><select id="thsel" aria-label="Theme"><option value="amber">theme: amber</option><option value="matrix">theme: matrix</option><option value="cyber">theme: cyber</option><option value="ice">theme: ice</option></select><button id="fxbtn" type="button">fx: on</button></div></nav></header>
+<body><div id="progress"></div>
+<header><div class="bar"><a class="ps" href="/">captshiva007@c0nqu15t4d0r:<b>~{path}</b>$</a><nav>{nav}<button id="kbtn" type="button">search <kbd>ctrl</kbd>+<kbd>k</kbd></button></nav></div></header>
 <main>{body}</main>
-<footer><span>c0nqu15t4d0r.online</span><span id="up">session 00:00:00</span></footer>
+<footer><span>c0nqu15t4d0r.online &middot; <span id="up">session 00:00:00</span></span><span>press <kbd>ctrl</kbd>+<kbd>k</kbd> or <kbd>/</kbd> to search</span></footer>
+<div id="fx" aria-hidden="true"></div>
+<div id="dock" aria-label="Display settings"><button class="sw sw-amber" data-t="amber" title="amber" type="button"></button><button class="sw sw-matrix" data-t="matrix" title="matrix" type="button"></button><button class="sw sw-cyber" data-t="cyber" title="cyber" type="button"></button><button class="sw sw-ice" data-t="ice" title="ice" type="button"></button><select id="ifsel" aria-label="Interface"><option value="classic">ui: classic</option><option value="terminal">ui: terminal</option><option value="desktop">ui: desktop</option></select><button id="fxbtn" type="button">fx</button></div>
 <div id="pal" hidden><div class="pbox"><input id="pin" placeholder="type to search, enter to open" autocomplete="off" aria-label="Search"><ul id="pres"></ul></div></div>
 <script src="/static/app.js" defer></script><script src="/static/ui.js" defer></script><script src="/static/spotify.js" defer></script></body></html>"#,
         t = esc(title),
         d = esc(desc),
         nav = nav,
+        path = esc(&path),
         body = body
     ))
 }
