@@ -12,7 +12,7 @@ http://prismdrive.c0nqu15t4d0r.online:8080 {
     }
 }
 
-# Blog (static site in ./blog)
+# Bare domain -> the Rust site
 http://c0nqu15t4d0r.online:8080, http://www.c0nqu15t4d0r.online:8080 {
 	redir https://dev.c0nqu15t4d0r.online{uri} 302
 }
