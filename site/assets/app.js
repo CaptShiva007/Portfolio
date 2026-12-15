@@ -103,7 +103,7 @@
     { t: "Home", u: "/", k: "go" }, { t: "Writeups", u: "/writeups", k: "go" },
     { t: "Notes", u: "/notes", k: "go" }, { t: "Projects", u: "/projects", k: "go" },
     { t: "whoami", u: "/#whoami", k: "go" }, { t: "Experience", u: "/#work", k: "go" },
-    { t: "Stack", u: "/#stack", k: "go" }, { t: "Contact / hire me", u: "/#contact", k: "go" }
+    { t: "Projects", u: "/#projects", k: "go" }, { t: "Contact / hire me", u: "/#contact", k: "go" }
   ];
   function render() {
     pres.textContent = "";
@@ -147,22 +147,6 @@
     else if (e.key === "/" && !typing) { e.preventDefault(); open(); }
     else if (e.key === "Escape" && !pal.hidden) close();
   });
-
-  // rotating taglines on the home page
-  var tl = $("#tagline");
-  if (tl && !reduce) {
-    var tags = [tl.textContent, "I hunt attackers, then write the rule that catches them next time.",
-      "I'm writing an EDR agent in Rust, from the sensor up.", "I flash ESP32 boards and talk LoRa.",
-      "Я учу русский. 日本語も勉強中。"];
-    var ti = 0, tj = tags[0].length, del = false;
-    setTimeout(function step() {
-      var s = tags[ti];
-      if (del) { tj--; tl.textContent = s.slice(0, tj); if (tj <= 0) { del = false; ti = (ti + 1) % tags.length; } setTimeout(step, tj <= 0 ? 300 : 18); }
-      else { tj++; tl.textContent = tags[ti].slice(0, tj); if (tj >= tags[ti].length) { del = true; setTimeout(step, 2800); } else setTimeout(step, 40); }
-    }, 4000);
-    // starts by deleting the first line after a pause
-    del = true;
-  }
 
   // tilt project cards
   if (!reduce) $$(".grid2 .hud").forEach(function (c) {

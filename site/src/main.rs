@@ -261,58 +261,8 @@ fn project_card(e: &Entry) -> String {
 
 // ---------------------------------------------------------------- handlers
 
-async fn home(State(app): State<App>) -> Html<String> {
-    let entries = app.entries.read().unwrap();
-    let recent: String = entries.iter().take(6).map(list_row).collect();
-    let counts: String = SECTIONS
-        .iter()
-        .map(|(s, name, _)| {
-            let n = entries.iter().filter(|e| e.section == *s).count();
-            format!("<a class=\"hud stat\" href=\"/{s}\"><b>{n}</b><span>{name}</span></a>")
-        })
-        .collect();
-    let body = format!(
-        r##"<section class="hero"><div id="boot" aria-live="polite"></div>
-<h1 data-t="c0nqu15t4d0r">c0nqu15t4d0r</h1>
-<p class="tag"><span id="tagline">I build small systems, break them on purpose, and write down what I learn.</span><span class="cur"></span></p>
-<p class="dim sub">MDR &amp; DFIR analyst by day. Rust EDR builder, ESP32 tinkerer and Japanese and Russian learner by night.</p>
-<div class="cta"><a class="btn solid" href="/projects">./see-projects</a><a class="btn" href="#contact">./hire-me</a><button id="shellbtn" class="btn" type="button">./open-shell</button></div>
-<div class="stats">{counts}<a class="hud stat" href="#work"><b>1.5</b><span>years in security</span></a></div></section>
-
-<section id="whoami"><h2>whoami</h2><div class="who">
-<div><p>I'm Siva, an MDR and DFIR analyst in Bangalore. I watch client environments for attackers, write Sigma detections for what I find, and lead the forensics when something gets through, sometimes on site at the client.</p>
-<p>Outside work I build the tools I wish I had. Positron, my Rust EDR agent, came from wanting to understand detection from the sensor up instead of only reading alerts from someone else's product.</p></div>
-<div class="hud kv"><div><span>role</span><span>MDR / DFIR analyst</span></div><div><span>focus</span><span>detection, response, forensics</span></div><div><span>building</span><span>EDR agent in Rust</span></div><div><span>location</span><span>Bangalore, India</span></div><div><span>learning</span><span>Rust, embedded, 日本語, русский</span></div><div><span>status</span><span class="open">open to MDR, DFIR and detection roles</span></div></div>
-</div></section>
-
-<section id="work"><h2>cat experience.log</h2>
-<details class="job" open><summary><span class="dim">2026-04 &rarr; now</span><span><b>SOC Analyst, MDR &amp; DFIR</b><br><span class="dim">Ampcus Cyber</span></span><i class="chev">&#9656;</i></summary><ul>
-<li>Promoted from SOC L1 to L2 within three months, covering monitoring and response for two clients.</li>
-<li>Took on incident response and forensics, including on-site engagements at client premises.</li>
-<li>Ran investigations end to end: scoping, cloud and host evidence collection, timelines and client reports.</li>
-<li>Turn investigation findings into Sigma rules so the next attempt gets caught earlier.</li></ul></details>
-<details class="job"><summary><span class="dim">2025-06 &rarr; 2026-02</span><span><b>Security Engineer</b><br><span class="dim">A0 Cyber Security</span></span><i class="chev">&#9656;</i></summary><ul>
-<li>Handled endpoint detection and response on Sophos EDR/XDR: triage, investigation and containment.</li></ul></details>
-</section>
-
-<section><h2>tail -f recent.log</h2><div class="term"><div class="bar">recent.log</div><div class="bd"><ul class="list">{recent}</ul></div></div>
-<p class="dim hint">Press <kbd>ctrl+k</kbd> to search everything, or <kbd>?</kbd> for shortcuts.</p></section>
-
-<section id="stack"><h2>cat stack.txt</h2><div class="grid4">
-<div class="hud sk"><b>detect &amp; respond</b><span>threat hunting</span><span>Sigma rules</span><span>Sophos EDR/XDR</span><span>SIEM triage</span></div>
-<div class="hud sk"><b>forensics</b><span>incident timelines</span><span>AWS evidence</span><span>web payload hunting</span><span>client reporting</span></div>
-<div class="hud sk"><b>build</b><span>Rust, axum, esp-hal</span><span>Python, Flutter</span><span>ETW, YARA</span><span>x86 assembly</span></div>
-<div class="hud sk"><b>run</b><span>Docker, Caddy</span><span>Cloudflare</span><span>SQLite</span><span>self-hosting over IPv6</span></div>
-</div></section>
-
-<section id="contact"><h2>./contact --open</h2><p class="dim">Hiring for MDR, DFIR or detection engineering? I'd like to hear from you.</p><div class="grid4">
-<a class="hud ct" href="https://github.com/CaptShiva007"><small class="dim">github</small>CaptShiva007</a>
-<a class="hud ct" href="#contact"><small class="dim">linkedin</small>[your LinkedIn]</a>
-<a class="hud ct" href="#contact"><small class="dim">email</small>[your contact email]</a>
-<a class="hud ct" href="#contact"><small class="dim">resume</small>[link to your PDF]</a>
-</div></section>"##
-    );
-    page("home", "Writeups, notes and projects by captshiva007.", "", body)
+async fn home() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/html; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=300")], include_str!("../assets/home.html"))
 }
 
 async fn section_list(State(app): State<App>, AxPath(sec): AxPath<String>) -> Response {
@@ -409,6 +359,14 @@ async fn js() -> impl IntoResponse {
 
 async fn theme_js() -> impl IntoResponse {
     ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=300")], include_str!("../assets/theme.js"))
+}
+
+async fn home_css() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/css; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=300")], include_str!("../assets/home.css"))
+}
+
+async fn home_js() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=300")], include_str!("../assets/home.js"))
 }
 
 async fn ui_js() -> impl IntoResponse {
@@ -522,6 +480,8 @@ async fn main() {
         .route("/static/theme.js", get(theme_js))
         .route("/assets/*path", get(serve_asset))
         .route("/static/ui.js", get(ui_js))
+        .route("/static/home.css", get(home_css))
+        .route("/static/home.js", get(home_js))
         .route("/static/spotify.js", get(nowplaying::js))
         .route("/api/now-playing", get(nowplaying::handler))
         .route("/tags/:tag", get(tag_page))

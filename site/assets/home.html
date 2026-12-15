@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>c0nqu15t4d0r</title>
+<link rel="stylesheet" href="/static/home.css">
+</head>
+<body>
+<header>
+<div class="hs1">
+<div class="hs2">
+<span class="hs3">captshiva007@c0nqu15t4d0r:<span class="hs4">~</span>$</span>
+<nav class="hs5"><a href="#whoami">whoami</a><a href="#work">work</a><a href="#projects">projects</a><a href="#log">log</a><a href="#shell">shell</a><a href="#contact">contact</a></nav>
+</div>
+</div>
+<div class="hs6" id="hero">
+<div class="hs7" id="bootlines">&gt; booting c0nqu15t4d0r.online ...<br>&gt; server: rust [ ok ]<br>&gt; role: mdr / dfir analyst [ ok ]<br>&gt; access granted</div>
+<h1 class="hs8" id="title" data-text="c0nqu15t4d0r">c0nqu15t4d0r</h1>
+<p class="hs9">&gt; <span id="typed">I build small systems, break them on purpose, and write down what I learn.</span><span class="caret">&#9608;</span></p>
+<p class="hs10">MDR &amp; DFIR analyst by day. Rust EDR builder, ESP32 tinkerer and Japanese and Russian learner by night.</p>
+<div class="hs11">
+<a class="hs12" href="#shell">./open-shell</a>
+<a class="hs13" href="#projects">./see-projects</a>
+<button class="kbtn" data-open-palette type="button">search <kbd>ctrl</kbd>+<kbd>k</kbd></button>
+</div>
+<div class="hs14">
+<a class="stat" href="#log"><b data-count="3">3</b><span>writeups</span></a>
+<a class="stat" href="#log"><b data-count="5">5</b><span>notes</span></a>
+<a class="stat" href="#projects"><b data-count="5">5</b><span>projects</span></a>
+<a class="stat" href="#work"><b>1.5</b><span>years in security</span></a>
+</div>
+</div>
+</header>
+
+
+<section id="whoami" class="sec reveal">
+<h2 class="h">$ whoami</h2>
+<p class="sub">The person behind the handle.</p>
+<div class="who">
+<div>
+<p>I'm Siva, an MDR and DFIR analyst in Bangalore. I watch client environments for attackers, write Sigma detections for what I find, and lead the forensics when something gets through, sometimes on site at the client.</p>
+<p>Outside work I build the tools I wish I had. Positron, my Rust EDR agent, came from wanting to understand detection from the sensor up instead of only reading alerts from someone else's product.</p>
+</div>
+<div class="kv">
+<div><span>role</span><span>MDR / DFIR analyst</span></div>
+<div><span>focus</span><span>detection, response, forensics</span></div>
+<div><span>building</span><span>EDR agent in Rust</span></div>
+<div><span>location</span><span>Bangalore, India</span></div>
+<div><span>learning</span><span>Rust, embedded, 日本語, русский</span></div>
+<div><span>status</span><span class="hs15">&#9679; open to MDR, DFIR and detection roles</span></div>
+</div>
+</div>
+</section>
+
+<section id="work" class="sec reveal">
+<h2 class="h">$ cat experience.log</h2>
+<p class="sub">Where I've done the work. Click a role to expand it.</p>
+<details class="job" open><summary><span class="when">2026-04 &rarr; now</span><span><h3>SOC Analyst, MDR &amp; DFIR</h3><span class="org">Ampcus Cyber</span></span><span class="chev">&#9656;</span></summary><ul>
+<li>Promoted from SOC L1 to L2 within three months, covering monitoring and response for two clients.</li>
+<li>Took on incident response and forensics, including on-site engagements at client premises.</li>
+<li>Ran investigations end to end: scoping, cloud and host evidence collection, timelines and client reports.</li>
+<li>Turn investigation findings into Sigma rules so the next attempt gets caught earlier.</li>
+</ul></details>
+<details class="job"><summary><span class="when">2025-06 &rarr; 2026-02</span><span><h3>Security Engineer</h3><span class="org">A0 Cyber Security</span></span><span class="chev">&#9656;</span></summary><ul>
+<li>Handled endpoint detection and response on Sophos EDR/XDR: triage, investigation and containment.</li>
+<li>[Add one result you're proud of from this role]</li>
+</ul></details>
+</section>
+
+<section id="projects" class="sec reveal">
+<h2 class="h">$ ls projects/</h2>
+<p class="sub">Things I built, with the story behind them. Filter by tag.</p>
+<div class="filters" id="filters"><button class="on" data-tag="all" type="button">all</button><button data-tag="rust" type="button">rust</button><button data-tag="security" type="button">security</button><button data-tag="embedded" type="button">embedded</button><button data-tag="self-hosting" type="button">self-hosting</button><button data-tag="japanese" type="button">japanese</button></div>
+<div class="grid" id="pgrid">
+<div class="card feat" data-tags="rust security"><span class="st">&#9679; featured &middot; in progress</span><h3><a href="https://dev.c0nqu15t4d0r.online/projects/positron">Positron</a></h3><p>A cross-platform EDR agent in Rust that detects and responds on the endpoint itself, with no cloud round trip. It reads Windows ETW telemetry and scans with YARA.</p><div class="tags"><span>rust</span><span>edr</span><span>etw</span><span>yara</span><span>windows</span></div></div>
+<div class="card" data-tags="rust self-hosting security"><span class="st">&#9679; in progress</span><h3><a href="https://dev.c0nqu15t4d0r.online/projects/journal">Journal</a></h3><p>A private, single-user journal for text, voice, video and photos, shipped as one self-hosted Rust binary.</p><div class="tags"><span>rust</span><span>axum</span><span>sqlite</span><span>pwa</span></div></div>
+<div class="card" data-tags="rust embedded"><span class="st">&#9679; in progress</span><h3><a href="https://dev.c0nqu15t4d0r.online/projects/iot">IoT on the ShrikeFi</a></h3><p>Learning IoT from the bottom up with bare-metal Rust on an ESP32-S3 and FPGA board, heading toward LoRa.</p><div class="tags"><span>rust</span><span>esp32</span><span>esp-hal</span><span>fpga</span></div></div>
+<div class="card" data-tags="japanese"><span class="st">&#9679; in progress</span><h3><a href="https://dev.c0nqu15t4d0r.online/projects/kanji320">Basic Kanji 320</a></h3><p>A Flutter app that turns the "Basic Kanji 320" PDF into a spaced-repetition deck, furigana and all.</p><div class="tags"><span>flutter</span><span>dart</span><span>pdf</span></div></div>
+<div class="card" data-tags="self-hosting"><span class="st hs16">&#9679; live</span><h3><a href="https://dev.c0nqu15t4d0r.online/projects/prismdrive">PrismDrive</a></h3><p>A personal cloud drive running on my own laptop, served through Cloudflare.</p><div class="tags"><span>seafile</span><span>docker</span><span>caddy</span></div></div>
+</div>
+</section>
+
+<section id="log" class="sec reveal">
+<h2 class="h">$ tail -f recent.log</h2>
+<p class="sub">Writeups are step-by-step breakdowns. Notes are cheat sheets and things I keep forgetting.</p>
+<div class="cols">
+<div><h3># writeups/</h3><ul class="log">
+<li><time>2026-11-14</time><a href="https://dev.c0nqu15t4d0r.online/writeups/kanji-furigana-extraction">Pulling furigana out of a PDF without scrambling it</a></li>
+<li><time>2026-11-01</time><a href="https://dev.c0nqu15t4d0r.online/writeups/windows-firewall-isolation-allowlist">Isolating a Windows host when block rules always win</a></li>
+<li><time>2026-10-04</time><a href="https://dev.c0nqu15t4d0r.online/writeups/self-hosting-ipv6">Self-hosting behind CGNAT: what actually worked</a></li>
+</ul></div>
+<div><h3># notes/</h3><ul class="log">
+<li><time>2026-11-13</time><a href="https://dev.c0nqu15t4d0r.online/notes/journal-editor-shortcuts">Journal editor shortcuts</a></li>
+<li><time>2026-11-10</time><a href="https://dev.c0nqu15t4d0r.online/notes/esp32-s3-rust-esp-hal">Rust on the ESP32-S3 with esp-hal</a></li>
+<li><time>2026-11-02</time><a href="https://dev.c0nqu15t4d0r.online/notes/nt-device-paths-to-drive-letters">Turning NT device paths back into drive letters</a></li>
+<li><time>2026-10-11</time><a href="https://dev.c0nqu15t4d0r.online/notes/assembly-basics">Assembly programming basics</a></li>
+<li><time>2026-10-02</time><a href="https://dev.c0nqu15t4d0r.online/notes/docker-compose-cheatsheet">Docker Compose cheat sheet</a></li>
+</ul></div>
+</div>
+</section>
+
+<section id="shell" class="sec reveal">
+<h2 class="h">$ ./shell</h2>
+<p class="sub">Explore the whole site from a terminal. Try <code>help</code>, <code>ls projects</code>, <code>theme matrix</code> or <code>sudo hire-me</code>.</p>
+<div class="term">
+<div class="tbar"><i></i><i></i><i></i><span class="hs17">guest@c0nqu15t4d0r: ~</span></div>
+<div id="tout"><span class="d">c0nqu15t4d0r shell v2.0, served by rust
+type </span><span class="c">help</span><span class="d"> to see what you can do. (this terminal needs JavaScript)</span>
+</div>
+<div class="tin"><span>guest@c0nqu15t4d0r:~$</span><input id="tinput" autocomplete="off" spellcheck="false" aria-label="Terminal input" placeholder="type a command"></div>
+</div>
+<div class="chips" id="chips"><button type="button">help</button><button type="button">whoami</button><button type="button">ls projects</button><button type="button">cat positron</button><button type="button">theme cyber</button><button type="button">neofetch</button><button type="button">sudo hire-me</button></div>
+</section>
+
+<section class="sec reveal">
+<h2 class="h">$ cat stack.txt</h2>
+<p class="sub">What I reach for.</p>
+<div class="sk">
+<div><b>detect &amp; respond</b><span>threat hunting</span><span>Sigma rules</span><span>Sophos EDR/XDR</span><span>SIEM triage</span></div>
+<div><b>forensics</b><span>incident timelines</span><span>AWS evidence</span><span>web payload hunting</span><span>client reporting</span></div>
+<div><b>build</b><span>Rust, axum, esp-hal</span><span>Python, Flutter</span><span>ETW, YARA</span><span>x86 assembly</span></div>
+<div><b>run</b><span>Docker, Caddy</span><span>Cloudflare</span><span>SQLite</span><span>self-hosting over IPv6</span></div>
+</div>
+</section>
+
+<section id="contact" class="sec reveal">
+<h2 class="h">$ ./contact --open</h2>
+<p class="sub">Hiring for MDR, DFIR or detection engineering? I'd like to hear from you.</p>
+<div class="ct">
+<a href="https://github.com/CaptShiva007"><small>github</small>CaptShiva007</a>
+<a href="#contact"><small>linkedin</small>[your LinkedIn]</a>
+<a href="#contact"><small>email</small>[your contact email]</a>
+<a href="#contact"><small>resume</small>[link to your PDF]</a>
+</div>
+</section>
+
+<footer><span>c0nqu15t4d0r.online &middot; <span id="sess">session 00:00:00</span></span><span>press <kbd>ctrl</kbd>+<kbd>k</kbd> to search &middot; <kbd>/</kbd> for the shell</span></footer>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="fx" aria-hidden="true"></div>
+<div id="boot" aria-hidden="true"><span id="bootout"></span><small>click or press any key to skip</small></div>
+<div id="pal" role="dialog" aria-label="Search"><div id="palbox"><input id="palq" placeholder="search projects, writeups, notes, sections..." autocomplete="off"><ul id="palres"></ul></div></div>
+<div id="toast"></div>
+<div id="dock" aria-label="Display settings">
+<button class="sw hs18" data-skin="amber" title="amber"></button>
+<button class="sw hs19" data-skin="matrix" title="matrix"></button>
+<button class="sw hs20" data-skin="cyber" title="cyber"></button>
+<button class="sw hs21" data-skin="ice" title="ice"></button>
+<button id="fxbtn" type="button">fx</button>
+<button id="rainbtn" type="button">rain</button>
+<button data-open-palette type="button">&#8984;K</button>
+</div>
+
+<script src="/static/home.js" defer></script>
+</body>
+</html>

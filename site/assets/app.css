@@ -186,32 +186,8 @@ html[data-ui="terminal"] #np,html[data-reader="on"] #np{display:none}
 ::-webkit-scrollbar-thumb{min-height:40px;min-width:40px;background:var(--a);border:3px solid var(--bg);box-shadow:inset 0 0 8px rgba(var(--rgb),.9)}
 ::-webkit-scrollbar-thumb:hover{background:var(--a2)}
 ::-webkit-scrollbar-thumb:active{background:var(--p)}
-::-webkit-scrollbar-corner{background:var(--bg)}/* ---- portfolio upgrade: home sections ---- */
-.sub{margin-top:6px;max-width:60ch}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
-.btn{border:1px solid var(--a);padding:8px 16px;background:none;color:var(--a);font:inherit;cursor:pointer}
-.btn.solid{background:var(--a);color:var(--bg);text-shadow:none}
-.btn:hover,.btn:focus-visible{background:var(--a);color:var(--bg);text-shadow:none;outline:none}
-.who{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
-.who p{margin-bottom:12px;color:var(--p)}
-.kv div{display:flex;gap:12px;padding:4px 0;border-bottom:1px dashed var(--faint)}
-.kv div:last-child{border:0}
-.kv span:first-child{color:var(--dim);min-width:6.5em}
-.open::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--a2);margin-right:8px;box-shadow:var(--glow);animation:bl 2s steps(1) infinite}
-.job{border:1px solid var(--faint);margin-bottom:12px;background:rgba(var(--rgb),.025)}
-.job summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:11em 1fr auto;gap:16px;padding:14px 18px;align-items:center}
-.job summary::-webkit-details-marker{display:none}
-.job summary:hover{background:rgba(var(--rgb),.06)}
-.chev{font-style:normal;transition:transform .2s}
-.job[open] .chev{transform:rotate(90deg)}
-.job ul{list-style:none;padding:0 18px 14px calc(11em + 34px);color:var(--p)}
-.job li{position:relative;padding:3px 0 3px 18px}
-.job li::before{content:">";position:absolute;left:0;color:var(--dim)}
-.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:6px}
-.sk b{display:block;margin-bottom:8px;font-weight:400;text-shadow:var(--glow)}
-.sk span{display:block;color:var(--p);font-size:.9rem}
-.ct{display:block}
-.ct small{display:block}
+::-webkit-scrollbar-corner{background:var(--bg)}
+/* ---- portfolio upgrade: shell and effects ---- */
 .grid2 .hud{transition:transform .15s,box-shadow .2s;will-change:transform}
 .grid2 .hud:hover{box-shadow:0 0 24px rgba(var(--rgb),.25)}
 #rain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;display:none}
@@ -220,5 +196,4 @@ html[data-fx="on"][data-theme="matrix"] #rain{display:block}
 #toast.show{opacity:1}
 html.shake body{animation:shake .5s}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-@media(max-width:720px){.who{grid-template-columns:1fr}.job summary{grid-template-columns:1fr auto}.job summary>.dim{grid-column:1/-1}.job ul{padding-left:18px}}
 @media(prefers-reduced-motion:reduce){.grid2 .hud{transition:none}}

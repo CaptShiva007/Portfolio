@@ -277,7 +277,6 @@
   thsel.addEventListener("change", function () { setTheme(thsel.value); });
   ifsel.addEventListener("change", function () { setUi(ifsel.value); });
   fxb.addEventListener("click", function () { setFx(root.dataset.fx !== "on"); });
-  var shb = $("#shellbtn"); if (shb) shb.addEventListener("click", function () { setUi("terminal"); });
   setTheme(root.dataset.theme || "amber");
   setFx(root.dataset.fx !== "off");
   setUi(root.dataset.ui || "classic");
