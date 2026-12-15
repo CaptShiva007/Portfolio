@@ -72,7 +72,9 @@
       help: function () {
         ["help               show this", "ls [section]        list sections or entries", "cd <section> | ..  change directory",
           "cat <name>          details of an entry", "open <name>         open the page", "search <words>      search everything",
-          "theme [name]        amber | matrix | cyber | ice", "fx on|off           visual effects", "clear              clear the screen",
+          "theme [name]        amber | matrix | cyber | ice", "fx on|off           visual effects", "whoami | experience | stack | contact",
+          "neofetch            system info", "sudo hire-me        you know you want to", "clear              clear the screen (or ctrl+l)",
+          "tab completes commands and names, arrows walk history",
           "exit                back to the normal site"].forEach(function (l) { say(l); });
       },
       ls: function (a, list) {
@@ -109,10 +111,58 @@
       },
       fx: function (a) { setFx(a[0] !== "off"); },
       clear: function () { out.textContent = ""; },
-      whoami: function () { say("captshiva007"); },
+      whoami: function () {
+        ["siva // c0nqu15t4d0r", "MDR & DFIR analyst in Bangalore. I hunt attackers, write Sigma rules",
+          "for what I find, and run the forensics when something gets through.",
+          "Building positron, an EDR agent in Rust.", "status: open to MDR, DFIR and detection roles"].forEach(function (l) { say(l); });
+      },
+      experience: function () {
+        ["2026-04 -> now      SOC Analyst, MDR & DFIR @ Ampcus Cyber", "                    L1 -> L2 in 3 months, on-site forensics, Sigma rules",
+          "2025-06 -> 2026-02  Security Engineer @ A0 Cyber Security", "                    Sophos EDR/XDR triage and containment"].forEach(function (l) { say(l); });
+      },
+      stack: function () {
+        ["detect   threat hunting, Sigma, Sophos EDR/XDR, SIEM", "dfir     timelines, AWS evidence, payload hunting",
+          "build    Rust (axum, esp-hal), Python, Flutter, ETW, YARA", "run      Docker, Caddy, Cloudflare, SQLite, IPv6"].forEach(function (l) { say(l); });
+      },
+      contact: function () { say("github   CaptShiva007", "https://github.com/CaptShiva007"); say("or scroll to the contact section on the home page", "/#contact"); },
+      neofetch: function (a, list) {
+        var count = function (k) { return list.filter(function (i) { return i.k === k; }).length; };
+        ["   _______     guest@c0nqu15t4d0r", "  | ◣   ◢ |    ------------------", "  |   ▼   |    OS: CONQU15T4DOR (samurai edition)",
+          "   \\_____/     Host: Bangalore, IN", "   ⚔     ⚔     Kernel: rust (axum)", "               Role: MDR / DFIR",
+          "               Content: " + count("writeups") + " writeups, " + count("notes") + " notes, " + count("projects") + " projects",
+          "               Theme: " + root.dataset.theme, "               Uptime: " + (($("#up") || {}).textContent || "").replace("session ", "")].forEach(function (l) { say(l); });
+      },
+      sudo: function (a) {
+        if (a.join(" ") === "hire-me") { say("[sudo] password for guest: ********"); say("access granted. taking you to contact..."); setTimeout(function () { setUi("classic"); location.href = "/#contact"; }, 900); }
+        else say("guest is not in the sudoers file. this incident will be reported.");
+      },
+      rm: function (a) {
+        if (a.join(" ").indexOf("-rf") > -1) { say("positron: blocked destructive command, session isolated."); root.classList.add("shake"); setTimeout(function () { root.classList.remove("shake"); }, 500); }
+        else say("rm: permission denied");
+      },
+      echo: function (a) { say(a.join(" ")); },
+      pwd: function () { say("/home/guest" + (cwd ? "/" + cwd : "")); },
+      date: function () { say(new Date().toString()); },
       exit: function () { setUi("classic"); }
     };
+    function complete() {
+      var parts = inp.value.split(" "), last = parts[parts.length - 1], cmd = parts[0];
+      var pick = function (pool) {
+        var m = pool.filter(function (x) { return x.indexOf(last) === 0; });
+        if (m.length === 1) { parts[parts.length - 1] = m[0]; inp.value = parts.join(" ") + (parts.length === 1 ? " " : ""); }
+        else if (m.length > 1) say(m.join("  "));
+      };
+      if (parts.length === 1) { pick(Object.keys(cmds)); return; }
+      if (cmd === "theme") { pick(THEMES); return; }
+      if (cmd === "fx") { pick(["on", "off"]); return; }
+      if (cmd === "ls" || cmd === "cd") { pick(["writeups", "notes", "projects"]); return; }
+      data().then(function (list) {
+        pick(list.filter(function (i) { return !cwd || i.k === cwd; }).map(slug));
+      });
+    }
     inp.addEventListener("keydown", function (e) {
+      if (e.key === "Tab") { e.preventDefault(); complete(); return; }
+      if (e.key === "l" && e.ctrlKey) { e.preventDefault(); out.textContent = ""; return; }
       if (e.key === "ArrowUp") { hi = Math.max(0, hi - 1); inp.value = hist[hi] || ""; e.preventDefault(); return; }
       if (e.key === "ArrowDown") { hi = Math.min(hist.length, hi + 1); inp.value = hist[hi] || ""; e.preventDefault(); return; }
       if (e.key !== "Enter") return;
@@ -186,7 +236,7 @@
     help = el("div"); help.id = "help";
     var box = el("div", "pbox hbox");
     ["Keyboard shortcuts", "", "ctrl+k or /      search", "g then h/w/n/p   home, writeups, notes, projects", "t                next theme",
-      "m                next interface", "e                effects on/off", "r                reader mode (articles)",
+      "m                next interface", "up up down down left right left right b a   ???", "e                effects on/off", "r                reader mode (articles)",
       "j / k           move through lists, enter opens", "?                this help", "esc              close"].forEach(function (l) { box.appendChild(el("div", null, l)); });
     help.appendChild(box); help.addEventListener("click", toggleHelp); document.body.appendChild(help);
   }
@@ -227,6 +277,7 @@
   thsel.addEventListener("change", function () { setTheme(thsel.value); });
   ifsel.addEventListener("change", function () { setUi(ifsel.value); });
   fxb.addEventListener("click", function () { setFx(root.dataset.fx !== "on"); });
+  var shb = $("#shellbtn"); if (shb) shb.addEventListener("click", function () { setUi("terminal"); });
   setTheme(root.dataset.theme || "amber");
   setFx(root.dataset.fx !== "off");
   setUi(root.dataset.ui || "classic");
