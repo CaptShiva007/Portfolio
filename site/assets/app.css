@@ -189,3 +189,13 @@ html[data-ui="terminal"] #np,html[data-reader="on"] #np{display:none}
 @media (max-width:820px){.layout{grid-template-columns:1fr}#toc{position:static}}
 @media (max-width:640px){ul.list li{grid-template-columns:1fr;gap:2px}#np{left:12px;right:12px;bottom:66px;width:auto}#dock{left:12px;right:12px;justify-content:center;flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ---- portfolio upgrade: shell and effects ---- */
+.grid2 .hud{transition:transform .15s,box-shadow .2s;will-change:transform}
+.grid2 .hud:hover{box-shadow:0 0 24px rgba(var(--rgb),.25)}
+#rain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;display:none}
+html[data-fx="on"][data-theme="matrix"] #rain{display:block}
+#toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:var(--acc);color:var(--bg);text-shadow:none;padding:6px 14px;z-index:80;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+html.shake body{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}

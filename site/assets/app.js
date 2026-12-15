@@ -101,7 +101,9 @@
   var pal = $("#pal"), pin = $("#pin"), pres = $("#pres"), data = null, sel = 0, shown = [];
   var go = [
     { t: "Home", u: "/", k: "go" }, { t: "Writeups", u: "/writeups", k: "go" },
-    { t: "Notes", u: "/notes", k: "go" }, { t: "Projects", u: "/projects", k: "go" }
+    { t: "Notes", u: "/notes", k: "go" }, { t: "Projects", u: "/projects", k: "go" },
+    { t: "whoami", u: "/#whoami", k: "go" }, { t: "Experience", u: "/#work", k: "go" },
+    { t: "Projects", u: "/#projects", k: "go" }, { t: "Contact / hire me", u: "/#contact", k: "go" }
   ];
   function render() {
     pres.textContent = "";
@@ -144,5 +146,51 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.hidden ? open() : close(); }
     else if (e.key === "/" && !typing) { e.preventDefault(); open(); }
     else if (e.key === "Escape" && !pal.hidden) close();
+  });
+
+  // tilt project cards
+  if (!reduce) $$(".grid2 .hud").forEach(function (c) {
+    c.addEventListener("mousemove", function (e) {
+      var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.transform = "perspective(700px) rotateY(" + (x * 7) + "deg) rotateX(" + (-y * 7) + "deg) translateY(-2px)";
+    });
+    c.addEventListener("mouseleave", function () { c.style.transform = ""; });
+  });
+
+  // glyph rain, shown by css only in the matrix theme with fx on
+  if (!reduce) {
+    var cv = document.createElement("canvas"); cv.id = "rain"; cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    var cx = cv.getContext("2d"), drops = [], glyphs = "01アイウエオカキクケコサシスセソ<>{}[]#$%&*ДЖЗИЛ";
+    var size = function () { cv.width = innerWidth; cv.height = innerHeight; drops = []; for (var i = 0; i < Math.ceil(cv.width / 16); i++) drops.push(Math.random() * cv.height / 16); };
+    size(); addEventListener("resize", size);
+    setInterval(function () {
+      if (getComputedStyle(cv).display === "none") return;
+      var st = getComputedStyle(document.documentElement);
+      cx.fillStyle = st.getPropertyValue("--bg").trim() || "#000"; cx.globalAlpha = .12; cx.fillRect(0, 0, cv.width, cv.height);
+      cx.globalAlpha = 1; cx.fillStyle = st.getPropertyValue("--a").trim() || "#3dff7a"; cx.font = "14px monospace";
+      for (var i = 0; i < drops.length; i++) {
+        cx.fillText(glyphs[Math.random() * glyphs.length | 0], i * 16, drops[i] * 16);
+        if (drops[i] * 16 > cv.height && Math.random() > .975) drops[i] = 0;
+        drops[i] += .5;
+      }
+    }, 55);
+  }
+
+  // toast + konami code
+  var toast = document.createElement("div"); toast.id = "toast"; document.body.appendChild(toast);
+  var kon = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"], kp = 0;
+  addEventListener("keydown", function (e) {
+    if (e.key === kon[kp]) {
+      if (++kp === kon.length) {
+        kp = 0;
+        var th = ["amber", "matrix", "cyber", "ice"], n = 0;
+        var pick = function (t) { var b = $('#dock .sw[data-t="' + t + '"]'); if (b) b.click(); };
+        var iv = setInterval(function () {
+          pick(th[n++ % 4]);
+          if (n > 11) { clearInterval(iv); pick("cyber"); toast.textContent = "konami unlocked: cyber mode"; toast.classList.add("show"); setTimeout(function () { toast.classList.remove("show"); }, 1800); }
+        }, 120);
+      }
+    } else kp = e.key === kon[0] ? 1 : 0;
   });
 })();
